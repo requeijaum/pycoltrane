@@ -13,7 +13,8 @@ authors = [{ name = "Rafael Requião" }]
 keywords = ["music", "theory", "chords", "scales", "guitar", "piano"]
 
 [project.urls]
-Homepage = "https://github.com/pedrozath/coltrane"
+Homepage = "https://github.com/requeijaum/pycoltrane"
+"Original (Ruby)" = "https://github.com/pedrozath/coltrane"
 
 [project.scripts]
 coltrane = "pycoltrane.cli:main"

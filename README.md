@@ -1,5 +1,9 @@
 # pycoltrane
 
+[![tests](https://github.com/requeijaum/pycoltrane/actions/workflows/tests.yml/badge.svg)](https://github.com/requeijaum/pycoltrane/actions/workflows/tests.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![python](https://img.shields.io/badge/python-3.8%2B-blue.svg)
+
 A music theory calculation library and CLI, written in Python 3.
 
 This is a from-scratch Python port of [Coltrane](https://github.com/pedrozath/coltrane)
