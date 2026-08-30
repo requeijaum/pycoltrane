@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pycoltrane"
+version = "1.0.0"
+description = "A music theory calculation library and CLI — Python3 port of Coltrane"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Rafael Requião" }]
+keywords = ["music", "theory", "chords", "scales", "guitar", "piano"]
+
+[project.urls]
+Homepage = "https://github.com/pedrozath/coltrane"
+
+[project.scripts]
+coltrane = "pycoltrane.cli:main"
+pycoltrane = "pycoltrane.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pycoltrane*"]
