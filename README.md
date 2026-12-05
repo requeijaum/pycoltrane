@@ -89,3 +89,18 @@ print(Piano.render(Chord(name="CM").notes))
 ## License
 
 MIT. Original concept and Ruby implementation © Pedro Zath.
+
+## Harmonic analysis (added in this port)
+
+```sh
+coltrane analyze chords:Em7-Am7-F#m7-E5-D5-B5-A5          # key/mode + Roman numerals + borrowed chords
+coltrane solo chords:Dm-Bb-F6-C9-G tone:D mode:minor     # scale to solo over each chord
+coltrane transpose chords:Bm-Em-D-A9 semitones:-2 tone:B minor:1
+coltrane sheet title:Milicia sections:"Verso=Em7-Am7;Final=E5-D5" out:folha.md
+```
+
+* Chord names are normalised: `Bm7(b5)`, `Bbm7M`, `7M`, `maj7`, `ø`, `°`, `min` all work.
+* Power chords (`E5`) are supported; they have no third, so they do not define a mode.
+* `Bm7b5`/`dim7` spell correctly (B D F A, not B D E# A).
+* `sheet` writes a Markdown page: key, degrees, per-chord scales, bass fretboards and a transposition table.
+* Limits: heuristic key detection (chord coverage + first/last root); no audio analysis.

@@ -184,3 +184,66 @@ def test_cli_gnu_style_equivalent(capsys):
     from pycoltrane.cli import main
     main(["find", "chord", "by", "notes", "--notes", "C-E-G"])
     assert "CM" in capsys.readouterr().out
+
+
+# --- spelling / power chords / analysis ------------------------------------ #
+from pycoltrane import (  # noqa: E402
+    analyze, parse_chord, normalize_chord_name, transpose_chord,
+    transpose_progression, solo_suggestions, sheet_markdown, render_fretboard,
+)
+
+
+def test_half_diminished_spelling():
+    assert Chord(name="Bm7b5").notes.names() == ["B", "D", "F", "A"]
+    assert Chord(name="Gdim7").notes.names() == ["G", "Bb", "Db", "Fb"]
+
+
+def test_power_chord():
+    c = Chord(name="E5")
+    assert c.notes.names() == ["E", "B"]
+    assert Chord(notes=NoteSet([Note("E"), Note("B")])).name == "E5"
+
+
+@pytest.mark.parametrize("raw,norm", [
+    ("Bm7(b5)", "Bm7b5"), ("Bbm7M", "Bbm(M7)"), ("Bb7M", "Bb7M"[:2] + "M7"),
+    ("Cmaj7", "CM7"), ("Dmin", "Dm"), ("F#\u00f8", "F#m7b5"), ("Dm7/A", "Dm7/A"),
+    ("Db6/9", "Db6/9"),
+])
+def test_normalize(raw, norm):
+    assert normalize_chord_name(raw) == norm
+
+
+def test_having_chords_accepts_aliases():
+    assert having_chords("Dm7", "BbM7")
+
+
+def test_analyze_romans_minor():
+    r = analyze(["Dm", "Bb", "F6", "C9"], "D", "Aeolian")
+    assert [x["roman"] for x in r["rows"]] == ["i", "bVI", "bIII6", "bVII9"]
+    assert all(x["diatonic"] for x in r["rows"])
+
+
+def test_analyze_modal_borrowing():
+    r = analyze(["Dm", "Bb", "G"], "D", "Aeolian")
+    g = r["rows"][2]
+    assert not g["diatonic"] and g["borrowed"] == "Dorian"
+    s = solo_suggestions(r)[2]
+    assert "B" in s["changed"]
+
+
+def test_detect_key_me_escute():
+    r = analyze(["Bm", "Em", "D", "A"])
+    assert (r["tonic"], r["mode"]) == ("B", "Aeolian")
+
+
+def test_transpose():
+    assert transpose_chord("Dm7/A", 2) == "Em7/B"
+    assert transpose_progression(["Bm", "Em", "D", "A9"], -2, "B", True) == ["Am", "Dm", "C", "G9"]
+    assert transpose_chord("Bb", 2) == "C"
+
+
+def test_fretboard_and_sheet():
+    txt = render_fretboard(["E", "G", "B"], "E")
+    assert "[E]" in txt and txt.count("\n") >= 4
+    md = sheet_markdown("T", [("V", ["Em7", "Am7"])], transpositions=(1,))
+    assert "Graus por se" in md and "Transposi" in md

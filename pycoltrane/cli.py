@@ -21,6 +21,10 @@ Examples:
     coltrane find scale by chords chords:CM7-Dm7
     coltrane show progression progression:Pop tone:C
     coltrane chords scale:major tone:C
+    coltrane analyze chords:Em7-Am7-F#m7 [tone:E mode:Aeolian]
+    coltrane solo chords:Dm-Bb-F6-C9-G tone:D mode:Aeolian
+    coltrane transpose chords:Bm-Em-D-A semitones:-2 [tone:B] [minor:1]
+    coltrane sheet title:Milicia sections:"Verso=Em7-Am7;Final=E5-D5" [out:folha.md]
 """
 from __future__ import annotations
 
@@ -176,6 +180,61 @@ def cmd_find_progressions(kv):
 USAGE = __doc__
 
 
+def _tone_mode(kv):
+    mode = kv.get("mode")
+    if mode:
+        mode = mode.capitalize()
+        mode = {"Major": "Ionian", "Minor": "Aeolian"}.get(mode, mode)
+    return kv.get("tone"), (mode if kv.get("tone") else None)
+
+
+def cmd_analyze(kv):
+    from .analysis import analyze, mode_label
+    names = _split_list(kv["chords"])
+    tone, mode = _tone_mode(kv)
+    r = analyze(names, tone, mode)
+    print(f"Key: {r['tonic']} {mode_label(r['mode'])}   ({' '.join(r['scale'].notes.names())})")
+    for row in r["rows"]:
+        note = "" if row["diatonic"] else f"  [outside key; borrowed from {row.get('borrowed') or '?'}]"
+        print(f"  {row['name']:<10} {row['roman']:<10} {' '.join(row['notes'])}{note}")
+    if r["alternatives"]:
+        print("Alternatives:")
+        for _, t, m, _, _i, out in r["alternatives"][:3]:
+            print(f"  {t} {mode_label(m)}: outside = {', '.join(c.name for c in out) or 'none'}")
+
+
+def cmd_solo(kv):
+    from .analysis import analyze, solo_suggestions
+    tone, mode = _tone_mode(kv)
+    r = analyze(_split_list(kv["chords"]), tone, mode)
+    for s in solo_suggestions(r):
+        extra = "; ".join(x for x in (s["why"], s["changed"]) if x)
+        print(f"  {s['chord']:<10} {s['roman']:<10} {s['scale']:<22} {extra}")
+    print(f"Safe pentatonic: {solo_suggestions(r)[0]['pentatonic']}")
+
+
+def cmd_transpose(kv):
+    from .analysis import transpose_progression
+    names = _split_list(kv["chords"])
+    print(" ".join(transpose_progression(
+        names, int(kv.get("semitones", 0)), kv.get("tone"), bool(kv.get("minor")))))
+
+
+def cmd_sheet(kv):
+    from .analysis import sheet_markdown
+    sections = []
+    for part in kv["sections"].split(";"):
+        label, _, chs = part.partition("=")
+        sections.append((label.strip(), _split_list(chs)))
+    tone, mode = _tone_mode(kv)
+    md = sheet_markdown(kv.get("title", "Song"), sections, tone, mode)
+    if kv.get("out"):
+        open(kv["out"], "w", encoding="utf-8").write(md)
+        print(f"wrote {kv['out']}")
+    else:
+        print(md)
+
+
 def _resolve_color(flags):
     """Decide whether to emit ANSI color.
 
@@ -220,6 +279,14 @@ def main(argv=None):
             cmd_show_progression(kv)
         elif verb in ("find progressions from chords", "find progressions"):
             cmd_find_progressions(kv)
+        elif verb == "analyze":
+            cmd_analyze(kv)
+        elif verb == "solo":
+            cmd_solo(kv)
+        elif verb == "transpose":
+            cmd_transpose(kv)
+        elif verb == "sheet":
+            cmd_sheet(kv)
         else:
             print(f"Unknown command: {verb!r}\n")
             print(USAGE)

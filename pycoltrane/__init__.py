@@ -13,6 +13,11 @@ from .scale import (
     having_notes, scales_having_all_notes, having_chords,
     CLASSIC_SCALES, GREEK_MODES,
 )
+from .analysis import (
+    parse_chord, normalize_chord_name, analyze, detect_keys, solo_suggestions,
+    transpose_chord, transpose_progression, render_fretboard, sheet_markdown,
+    roman_numeral,
+)
 from .progression import Progression, RomanChord, NOTABLE
 from .representation import (
     Guitar, Ukulele, Bass, Piano, Pitch,
@@ -31,4 +36,7 @@ __all__ = [
     "Progression", "RomanChord", "NOTABLE",
     "Guitar", "Ukulele", "Bass", "Piano", "Pitch",
     "render_guitar_chord",
+    "parse_chord", "normalize_chord_name", "analyze", "detect_keys",
+    "solo_suggestions", "transpose_chord", "transpose_progression",
+    "render_fretboard", "sheet_markdown", "roman_numeral",
 ]

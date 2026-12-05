@@ -268,6 +268,8 @@ def scales_having_all_notes(notes: NoteSet):
 def having_chords(*chords):
     ns = NoteSet([])
     for c in chords:
-        chord = c if isinstance(c, Chord) else Chord(name=c)
-        ns = ns + chord.notes
+        if not isinstance(c, Chord):
+            from .analysis import parse_chord  # tolerant spellings (Bm7(b5), 7M, ...)
+            c = parse_chord(c)
+        ns = ns + c.notes
     return scales_having_all_notes(ns)

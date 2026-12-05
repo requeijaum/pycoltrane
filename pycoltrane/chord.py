@@ -7,7 +7,7 @@ from typing import List, Optional
 from .qualities import NAMES
 from .theory import (
     ChordNotFoundError, Interval, Note, NoteSet, PitchClass,
-    full_name_to_semitones,
+    full_name_to_semitones, interval,
 )
 
 
@@ -67,7 +67,7 @@ class ChordQuality:
             st = full_name_to_semitones(iv_name)
             if st == 0:
                 continue
-            result.append(root + Interval(semitones=st))
+            result.append(root + interval(iv_name))
         return NoteSet(result)
 
     def __str__(self):

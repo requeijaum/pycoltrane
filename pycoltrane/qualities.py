@@ -7,6 +7,8 @@ import copy
 # The canonical quality trie: keys are full interval names, leaves carry 'name'.
 QUALITIES = {
     "Perfect Unison": {
+        # power chord (root + fifth, no third)
+        "Perfect Fifth": {"name": "5"},
         "Minor Third": {
             "Diminished Fifth": {
                 "name": "dim",
